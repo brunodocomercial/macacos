@@ -1,0 +1,322 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Quiz de Consciência Racial — MACACOS</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #15110d;
+    --surface: #211a14;
+    --surface-2: #2b2219;
+    --fg: #f3ead9;
+    --muted: #b7a890;
+    --accent: #cf6a34;
+    --border: rgba(243, 234, 217, 0.14);
+    --focus: #e0a15c;
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--fg);
+    font-family: 'Inter', system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.55;
+    padding: 28px 16px 48px;
+    -webkit-font-smoothing: antialiased;
+  }
+  h1, h2, .display { font-family: 'Fraunces', Georgia, serif; font-weight: 600; margin: 0; }
+  .wrap { max-width: 600px; margin: 0 auto; }
+  .eyebrow {
+    font-size: 0.72rem; font-weight: 600; letter-spacing: 0.14em;
+    text-transform: uppercase; color: var(--accent); margin-bottom: 8px;
+  }
+  h1 { font-size: 1.7rem; margin-bottom: 18px; }
+  .quiz-progress {
+    font-size: 0.78rem; color: var(--muted); margin-bottom: 10px;
+    font-variant-numeric: tabular-nums;
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 16px; padding: 24px;
+  }
+  .question h2 { font-size: 1.2rem; margin-bottom: 18px; }
+  button { font-family: 'Inter', sans-serif; cursor: pointer; }
+  button:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+  .option {
+    display: flex; align-items: flex-start; gap: 12px; width: 100%;
+    text-align: left; padding: 14px 16px; border-radius: 12px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--fg); font-size: 0.92rem; line-height: 1.4;
+  }
+  .option + .option { margin-top: 10px; }
+  .option .letter {
+    flex: none; width: 24px; height: 24px; border-radius: 50%;
+    border: 1px solid var(--border); display: flex; align-items: center;
+    justify-content: center; font-size: 0.72rem; font-weight: 700; color: var(--muted);
+  }
+  .option.correct { border-color: #5a9c6a; }
+  .option.correct .letter { background: #5a9c6a; color: #0e1a10; border-color: #5a9c6a; }
+  .option.wrong { border-color: #8f2f2a; }
+  .option.wrong .letter { background: #8f2f2a; color: var(--fg); border-color: #8f2f2a; }
+  .option[disabled] { cursor: default; }
+  .explain {
+    margin-top: 14px; padding: 14px 16px; border-radius: 12px;
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    font-size: 0.86rem; color: var(--muted);
+  }
+  .explain strong { color: var(--fg); }
+  .btn {
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 100%; padding: 14px 20px; border-radius: 999px; border: none;
+    font-weight: 600; font-size: 0.95rem; color: var(--bg); background: var(--accent);
+    margin-top: 18px;
+  }
+  .btn:hover { filter: brightness(1.08); }
+  .score-tile {
+    text-align: center; padding: 32px 20px; border-radius: 16px;
+    background: linear-gradient(180deg, var(--surface-2), var(--surface));
+    border: 1px solid var(--border); margin-bottom: 20px;
+  }
+  .score-tile .num {
+    font-family: 'Fraunces', serif; font-size: 3.2rem; font-weight: 700;
+    font-variant-numeric: tabular-nums; color: var(--accent);
+  }
+  .score-tile .label { color: var(--muted); font-size: 0.85rem; margin-top: 4px; }
+  .score-tile .msg { margin-top: 14px; font-size: 0.95rem; }
+  .review-item { padding-block: 14px; border-top: 1px solid var(--border); }
+  .review-item:first-child { border-top: none; }
+  .review-item .q { font-size: 0.88rem; font-weight: 600; margin-bottom: 6px; }
+  .review-item .a { font-size: 0.82rem; color: var(--muted); }
+  .review-item .a.right { color: #86c295; }
+  .note { font-size: 0.8rem; color: var(--muted); margin-bottom: 20px; }
+  .cta-block { margin-top: 28px; padding-top: 24px; border-top: 1px solid var(--border); }
+  ul.steps { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+  ul.steps li { display: flex; gap: 12px; align-items: flex-start; font-size: 0.92rem; }
+  ul.steps li .n {
+    flex: none; width: 26px; height: 26px; border-radius: 50%;
+    background: var(--surface-2); border: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.75rem; font-weight: 700; color: var(--accent);
+  }
+  .insta-row { display: flex; flex-direction: column; gap: 12px; margin-top: 18px; }
+  .insta-card {
+    display: flex; align-items: center; gap: 14px;
+    padding: 16px; border-radius: 14px;
+    border: 1px solid var(--border); background: var(--surface-2);
+    text-decoration: none; color: var(--fg);
+  }
+  .insta-card .ico {
+    flex: none; width: 42px; height: 42px; border-radius: 12px;
+    background: var(--accent); color: var(--bg);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+  }
+  .insta-card .meta .role { font-size: 0.72rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.06em; }
+  .insta-card .meta .handle { font-weight: 600; margin-top: 2px; }
+  .promo-note {
+    margin-top: 18px; padding: 14px 16px; border-radius: 12px;
+    background: var(--surface-2); border-left: 3px solid var(--accent);
+    font-size: 0.86rem; color: var(--muted);
+  }
+  .promo-note strong { color: var(--fg); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="eyebrow">Macacos · Clayton Nascimento</div>
+  <h1>Quanto você conhece sobre a história e a cultura negra no Brasil?</h1>
+  <p class="note">Oito perguntas, sem cadastro. Este quiz é uma ferramenta de educação e reflexão — não uma prova de quem é ou não antirracista.</p>
+  <div class="card question" id="quizCard"></div>
+</div>
+
+<script>
+(function () {
+  var questions = [
+    {
+      topic: "Racismo estrutural",
+      q: "O que caracteriza o racismo estrutural, segundo o conceito usado por cientistas sociais?",
+      options: [
+        "Apenas atos isolados de preconceito cometidos por indivíduos",
+        "Um padrão histórico e social que atravessa instituições, mesmo sem intenção individual de discriminar",
+        "Um fenômeno exclusivo de países com histórico de apartheid legal",
+        "Uma categoria que só existe no campo jurídico"
+      ],
+      correct: 1,
+      explain: "Racismo estrutural é o conceito, popularizado no Brasil por autores como Silvio Almeida, que descreve como o racismo se reproduz através de instituições — mercado de trabalho, educação, segurança pública — independentemente da intenção consciente de cada indivíduo."
+    },
+    {
+      topic: "Abolição da escravidão",
+      q: "Em que ano a escravidão foi formalmente abolida no Brasil?",
+      options: ["1822", "1850", "1888", "1891"],
+      correct: 2,
+      explain: "A Lei Áurea, sancionada em 13 de maio de 1888, aboliu formalmente a escravidão no Brasil — o último país das Américas a fazê-lo. A abolição não veio acompanhada de políticas de reparação ou inclusão social, o que ajuda a explicar desigualdades que persistem até hoje."
+    },
+    {
+      topic: "Ancestralidade",
+      q: "O que o conceito de ancestralidade, tão presente nas culturas afro-brasileiras, costuma expressar?",
+      options: [
+        "Apenas genealogia familiar registrada em documentos",
+        "A conexão espiritual e cultural com antepassados, transmitida por memória, oralidade e tradição",
+        "Um tema restrito às religiões de matriz africana, sem relação com a vida cotidiana",
+        "Uma ideia recente, criada a partir dos anos 2000"
+      ],
+      correct: 1,
+      explain: "A ancestralidade nas culturas afro-brasileiras é um elo vivo entre presente e passado, expresso em religiosidade, culinária, música, linguagem e saberes transmitidos de geração em geração."
+    },
+    {
+      topic: "Apropriação cultural",
+      q: "O que diferencia apropriação cultural de troca ou influência cultural?",
+      options: [
+        "Não há diferença, todo contato entre culturas é igual",
+        "Apropriação envolve retirar elementos de uma cultura marginalizada sem reconhecimento, contexto ou benefício para seus criadores originais",
+        "Apropriação só acontece quando há registro de patente",
+        "É um conceito que se aplica apenas à moda"
+      ],
+      correct: 1,
+      explain: "A apropriação cultural costuma ocorrer quando elementos de um grupo historicamente marginalizado são usados por grupos dominantes sem crédito, contexto ou retorno — muitas vezes esvaziando o significado original."
+    },
+    {
+      topic: "Consciência Negra e Zumbi",
+      q: "O que o Dia da Consciência Negra, 20 de novembro, relembra?",
+      options: [
+        "A data de nascimento de Zumbi dos Palmares",
+        "A data da Lei Áurea",
+        "A data da morte de Zumbi dos Palmares, líder do Quilombo dos Palmares",
+        "A fundação da primeira universidade negra do Brasil"
+      ],
+      correct: 2,
+      explain: "20 de novembro marca a morte de Zumbi dos Palmares, em 1695, principal liderança do Quilombo dos Palmares e símbolo histórico de resistência à escravidão. A data é feriado em diversos estados e municípios brasileiros."
+    },
+    {
+      topic: "Representatividade negra",
+      q: "Por que a representatividade negra na mídia e nas artes é apontada como importante?",
+      options: [
+        "Porque aumenta vendas sem nenhum outro efeito social",
+        "Porque amplia a diversidade de histórias contadas e de quem as conta, combatendo estereótipos",
+        "Porque é uma exigência legal em todos os países",
+        "Porque substitui a necessidade de políticas públicas de igualdade racial"
+      ],
+      correct: 1,
+      explain: "Histórias contadas majoritariamente por um único grupo tendem a reforçar estereótipos e apagar experiências. Ampliar quem narra e quem é narrado amplia as referências disponíveis para a sociedade — embora não substitua políticas estruturais de igualdade."
+    },
+    {
+      topic: "Quilombos",
+      q: "O que foram os quilombos, historicamente?",
+      options: [
+        "Fazendas organizadas pelo governo colonial para escravizados idosos",
+        "Comunidades organizadas por pessoas escravizadas fugitivas, como espaços de resistência e liberdade",
+        "Um tipo de tribunal colonial",
+        "Bairros urbanos criados após a abolição"
+      ],
+      correct: 1,
+      explain: "Quilombos eram comunidades formadas por pessoas que fugiam da escravidão, organizando formas próprias de vida, trabalho e resistência. O mais conhecido, o Quilombo dos Palmares, resistiu por quase um século. Comunidades quilombolas existem até hoje, com reconhecimento territorial previsto na Constituição de 1988."
+    },
+    {
+      topic: "Reflexões de Macacos",
+      q: "Depois de assistir a Macacos, qual seria o maior convite que o espetáculo faz ao público?",
+      options: [
+        "Esquecer o que foi visto assim que sair do teatro",
+        "Olhar para a própria história, reconhecer marcas do racismo na sociedade brasileira e refletir sobre o papel de cada um na construção de um futuro diferente",
+        "Concordar com tudo sem questionar nada",
+        "Debater apenas sobre técnica teatral, sem conexão com a realidade"
+      ],
+      correct: 1,
+      explain: "É a própria mensagem da carta de agradecimento de Macacos: um convite a olhar para a nossa história, reconhecer as marcas do racismo na sociedade brasileira e refletir sobre o papel de cada um na construção de um futuro diferente. Não existe resposta errada aqui — o importante é que a reflexão continue."
+    }
+  ];
+
+  var answers = new Array(questions.length).fill(null);
+  var qIndex = 0;
+  var quizCard = document.getElementById('quizCard');
+
+  function renderQuestion() {
+    var item = questions[qIndex];
+    var answered = answers[qIndex] !== null;
+    var html = '<div class="quiz-progress">Pergunta ' + (qIndex + 1) + ' de ' + questions.length + ' · ' + item.topic + '</div>';
+    html += '<h2>' + item.q + '</h2>';
+    item.options.forEach(function (opt, i) {
+      var cls = 'option';
+      if (answered) {
+        if (i === item.correct) cls += ' correct';
+        else if (i === answers[qIndex]) cls += ' wrong';
+      }
+      html += '<button class="' + cls + '" data-opt="' + i + '" ' + (answered ? 'disabled' : '') + '>' +
+        '<span class="letter">' + String.fromCharCode(65 + i) + '</span><span>' + opt + '</span></button>';
+    });
+    if (answered) {
+      html += '<div class="explain"><strong>Explicação.</strong> ' + item.explain + '</div>';
+      html += '<button class="btn" id="quizNextBtn">' +
+        (qIndex < questions.length - 1 ? 'Próxima pergunta' : 'Ver resultado') + '</button>';
+    }
+    quizCard.innerHTML = html;
+
+    quizCard.querySelectorAll('.option').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        if (answers[qIndex] !== null) return;
+        answers[qIndex] = Number(btn.dataset.opt);
+        renderQuestion();
+      });
+    });
+    var nextBtn = document.getElementById('quizNextBtn');
+    if (nextBtn) {
+      nextBtn.addEventListener('click', function () {
+        if (qIndex < questions.length - 1) {
+          qIndex++;
+          renderQuestion();
+        } else {
+          renderResult();
+        }
+      });
+    }
+  }
+
+  function renderResult() {
+    var score = 0;
+    answers.forEach(function (a, i) { if (a === questions[i].correct) score++; });
+
+    var msg;
+    if (score === questions.length) msg = "Você conhece bem esses temas — e ainda assim toda reflexão renova. Que tal seguir o assunto além de hoje?";
+    else if (score >= questions.length / 2) msg = "Um bom ponto de partida. Cada explicação abaixo é um convite a aprofundar um pouco mais.";
+    else msg = "Esse resultado não é uma nota — é um convite. Veja as explicações abaixo e leve essa conversa adiante.";
+
+    var html = '<div class="score-tile"><div class="num">' + score + '/' + questions.length + '</div>' +
+      '<div class="label">respostas certas</div><div class="msg">' + msg + '</div></div>';
+
+    html += questions.map(function (item, i) {
+      var right = answers[i] === item.correct;
+      return '<div class="review-item"><div class="q">' + (i + 1) + '. ' + item.q + '</div>' +
+        '<div class="a ' + (right ? 'right' : '') + '">Resposta: ' + item.options[item.correct] + '</div>' +
+        '<div class="a" style="margin-top:4px;">' + item.explain + '</div></div>';
+    }).join('');
+
+    html += '<div class="cta-block">'
+      + '<div class="eyebrow">Ajude Macacos a chegar mais longe</div>'
+      + '<p style="margin-top:10px;">A reflexão não precisa ficar só com você. Veja como continuar essa conversa — e ainda concorrer ao sorteio de ingressos VIP:</p>'
+      + '<ul class="steps">'
+      + '<li><span class="n">1</span><span>Siga <strong>@clay.nascimento</strong> no Instagram.</span></li>'
+      + '<li><span class="n">2</span><span>Compartilhe esse quiz ou sua experiência nos Stories.</span></li>'
+      + '<li><span class="n">3</span><span>Marque <strong>2 amigos</strong> nos comentários ou nos Stories.</span></li>'
+      + '<li><span class="n">4</span><span>Favorite o perfil do Clayton e use a hashtag <strong>#MacacosEspetaculo</strong>.</span></li>'
+      + '</ul>'
+      + '<div class="insta-row">'
+      + '<a class="insta-card" href="https://www.instagram.com/clay.nascimento/" target="_blank" rel="noopener"><span class="ico">@</span><span class="meta"><div class="role">Siga o ator</div><div class="handle">@clay.nascimento</div></span></a>'
+      + '<a class="insta-card" href="https://www.instagram.com/macacosespetaculo/" target="_blank" rel="noopener"><span class="ico">@</span><span class="meta"><div class="role">Acompanhe o espetáculo</div><div class="handle">@macacosespetaculo</div></span></a>'
+      + '</div>'
+      + '<div class="promo-note"><strong>Sorteio de ingressos VIP (collab Casa Jovê).</strong> Seguindo, compartilhando e marcando os amigos conforme acima, você já participa. Prêmio: acesso backstage + Petit Comitê no final da peça + um drink no after. Quantidade de ganhadores, forma do sorteio e regulamento oficial são anunciados no Instagram do Clayton — confira lá antes de divulgar os detalhes finais.</div>'
+      + '</div>';
+
+    quizCard.innerHTML = html;
+  }
+
+  renderQuestion();
+})();
+</script>
+</body>
+</html>
